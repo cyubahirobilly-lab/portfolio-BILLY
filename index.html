@@ -186,6 +186,21 @@
     .mobile-menu a { font-family: var(--font-head); font-size: 2rem; font-weight: 700; color: var(--text); }
     .mobile-menu a:hover { color: var(--green); }
 
+    /* ── Light mode overrides ── */
+    html.light .about-card,
+    html.light .skill-category,
+    html.light .edu-card,
+    html.light .service-card,
+    html.light .project-card,
+    html.light .contact-item,
+    html.light .contact-form-card {
+      box-shadow: 0 2px 16px rgba(0,0,0,.07);
+    }
+    html.light .section-title { color: #0f2d14; }
+    html.light .hero-name { color: #0f2d14; }
+    html.light .motto-box { background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%); }
+    html.light body::before { opacity: .15; }
+
     /* ════════════════════════════════════
        HERO
     ════════════════════════════════════ */
@@ -647,15 +662,19 @@
       <!-- Right — avatar card -->
       <div class="avatar-wrap">
         <div class="avatar-card">
-          <div class="avatar-initials">CB</div>
-          <div class="avatar-person">
-            <svg class="avatar-svg" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="100" cy="70" r="46" fill="#1a2e1a" stroke="#4ade80" stroke-width="2"/>
-              <circle cx="100" cy="70" r="32" fill="#2d4a2d"/>
-              <path d="M38 220 C38 168 60 150 100 150 C140 150 162 168 162 220" fill="#1a2e1a" stroke="#4ade80" stroke-width="2"/>
-              <path d="M75 65 C75 52 125 52 125 65" stroke="#4ade80" stroke-width="1.5" fill="none" stroke-dasharray="3 3"/>
-            </svg>
+          <img
+            src="photo.jpg"
+            alt="Cyubahiro Billy"
+            id="profilePhoto"
+            style="width:100%;height:100%;object-fit:cover;object-position:center top;position:absolute;inset:0;border-radius:24px;"
+            onerror="this.style.display='none';document.getElementById('avatarFallback').style.display='flex';"
+          />
+          <div id="avatarFallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:10px;">
+            <div class="avatar-initials" style="position:static;opacity:.3;font-size:5rem;">CB</div>
+            <p style="color:var(--text3);font-size:.8rem;">Add your photo URL</p>
           </div>
+          <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,.45) 0%, transparent 50%);border-radius:24px;pointer-events:none;"></div>
+          <div>
           <div class="avatar-tag">
             <div class="avatar-tag-dot"></div>
             <div class="avatar-tag-text">Available for work</div>
