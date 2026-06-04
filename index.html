@@ -2,16 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Cyubahiro Billy — Full Stack Developer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
   <style>
-    /* ── Reset & Variables ── */
+    /* ── Reset & Variables (dark/light) ── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    /* ── Dark mode (default) ── */
     :root {
       --bg:          #0a0f0a;
       --bg2:         #0f160f;
@@ -34,8 +32,6 @@
       --nav-bg:      rgba(10,15,10,.85);
       --shadow:      0 4px 24px rgba(0,0,0,.4);
     }
-
-    /* ── Light mode ── */
     html.light {
       --bg:          #f0faf2;
       --bg2:         #e6f4ea;
@@ -54,193 +50,74 @@
       --nav-bg:      rgba(240,250,242,.92);
       --shadow:      0 4px 24px rgba(0,0,0,.1);
     }
-
-    /* ── Global theme transition ── */
-    *, *::before, *::after {
-      transition:
-        background-color .35s cubic-bezier(.4,0,.2,1),
-        border-color .35s cubic-bezier(.4,0,.2,1),
-        color .35s cubic-bezier(.4,0,.2,1),
-        box-shadow .35s cubic-bezier(.4,0,.2,1);
-    }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.65;
-      overflow-x: hidden;
-    }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.65; overflow-x: hidden; }
     a { color: var(--green); text-decoration: none; transition: color var(--transition); }
     a:hover { color: var(--white); }
-    img { max-width: 100%; display: block; }
     ::selection { background: var(--green3); color: var(--white); }
     ::-webkit-scrollbar { width: 5px; }
     ::-webkit-scrollbar-track { background: var(--bg2); }
     ::-webkit-scrollbar-thumb { background: var(--green3); border-radius: 4px; }
-
-    /* ── Noise overlay ── */
-    body::before {
-      content: '';
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-      opacity: .45;
-    }
-
-    /* ── Layout Helpers ── */
+    body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); opacity: .45; }
     .container { max-width: 1160px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
     section { padding: 110px 0; }
-    .section-label {
-      font-family: var(--font-head);
-      font-size: .72rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
-      color: var(--green); margin-bottom: 12px;
-    }
-    .section-title {
-      font-family: var(--font-head); font-size: clamp(2rem,4vw,3rem); font-weight: 800;
-      color: var(--white); line-height: 1.12; margin-bottom: 18px;
-    }
+    .section-label { font-family: var(--font-head); font-size: .72rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+    .section-title { font-family: var(--font-head); font-size: clamp(2rem,4vw,3rem); font-weight: 800; color: var(--white); line-height: 1.12; margin-bottom: 18px; }
     .section-title span { color: var(--green); }
     .section-desc { color: var(--text2); max-width: 560px; font-size: 1.05rem; }
-
-    /* ── Animated entrance ── */
     .reveal { opacity: 0; transform: translateY(36px); transition: opacity .7s ease, transform .7s ease; }
     .reveal.visible { opacity: 1; transform: none; }
     .reveal-delay-1 { transition-delay: .1s; }
     .reveal-delay-2 { transition-delay: .2s; }
     .reveal-delay-3 { transition-delay: .3s; }
     .reveal-delay-4 { transition-delay: .4s; }
-
-    /* ════════════════════════════════════
-       NAV
-    ════════════════════════════════════ */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      padding: 18px 0;
-      background: var(--nav-bg);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid transparent;
-      transition: border-color var(--transition), padding var(--transition);
-    }
+    /* Navigation */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 18px 0; background: var(--nav-bg); backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color var(--transition), padding var(--transition); }
     nav.scrolled { border-bottom-color: var(--border); padding: 12px 0; }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; }
-    .nav-logo {
-      font-family: var(--font-head); font-weight: 800; font-size: 1.2rem;
-      color: var(--white); letter-spacing: -.02em;
-    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .nav-logo { font-family: var(--font-head); font-weight: 800; font-size: 1.2rem; color: var(--white); letter-spacing: -.02em; }
     .nav-logo span { color: var(--green); }
     .nav-links { display: flex; gap: 36px; list-style: none; }
-    .nav-links a {
-      font-size: .88rem; font-weight: 500; color: var(--text2);
-      letter-spacing: .02em; transition: color var(--transition);
-      position: relative;
-    }
-    .nav-links a::after {
-      content: ''; position: absolute; bottom: -4px; left: 0; right: 100%;
-      height: 1px; background: var(--green); transition: right var(--transition);
-    }
+    .nav-links a { font-size: .88rem; font-weight: 500; color: var(--text2); letter-spacing: .02em; transition: color var(--transition); position: relative; }
+    .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; right: 100%; height: 1px; background: var(--green); transition: right var(--transition); }
     .nav-links a:hover { color: var(--white); }
     .nav-links a:hover::after { right: 0; }
-    .nav-cta {
-      background: var(--green); color: var(--bg) !important; padding: 9px 22px;
-      border-radius: 40px; font-weight: 700 !important; font-size: .85rem !important;
-      transition: background var(--transition), transform var(--transition) !important;
-    }
+    .nav-cta { background: var(--green); color: var(--bg) !important; padding: 9px 22px; border-radius: 40px; font-weight: 700 !important; font-size: .85rem !important; transition: background var(--transition), transform var(--transition) !important; }
     .nav-cta::after { display: none !important; }
     .nav-cta:hover { background: var(--white) !important; transform: scale(1.04); }
     .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
     .burger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: var(--transition); }
-
-    /* ── Theme toggle ── */
     .nav-right { display: flex; align-items: center; gap: 16px; }
-    .theme-toggle {
-      width: 48px; height: 27px;
-      background: var(--bg3); border: 1.5px solid var(--border);
-      border-radius: 20px; cursor: pointer;
-      position: relative; flex-shrink: 0;
-      outline: none; padding: 0;
-      display: flex; align-items: center;
-    }
+    .theme-toggle { width: 48px; height: 27px; background: var(--bg3); border: 1.5px solid var(--border); border-radius: 20px; cursor: pointer; position: relative; flex-shrink: 0; outline: none; padding: 0; display: flex; align-items: center; }
     .theme-toggle:hover { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
-    .theme-toggle-knob {
-      position: absolute; top: 3px; left: 3px;
-      width: 19px; height: 19px; border-radius: 50%;
-      background: var(--green);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 11px; line-height: 1;
-      transform: translateX(0);
-      pointer-events: none;
-    }
+    .theme-toggle-knob { position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; transform: translateX(0); pointer-events: none; }
     html.light .theme-toggle-knob { transform: translateX(20px); }
     .icon-dark  { display: block; }
     .icon-light { display: none; }
     html.light .icon-dark  { display: none; }
     html.light .icon-light { display: block; }
-
-    .mobile-menu {
-      display: none; position: fixed; inset: 0; z-index: 99;
-      background: var(--bg2); padding: 100px 28px 40px;
-      flex-direction: column; gap: 28px;
-    }
+    /* Language selector */
+    .lang-selector { display: flex; gap: 6px; background: var(--bg3); padding: 4px 8px; border-radius: 40px; border: 1px solid var(--border); }
+    .lang-btn { background: transparent; border: none; color: var(--text2); font-size: .75rem; font-weight: 600; cursor: pointer; padding: 4px 10px; border-radius: 30px; transition: all .2s; font-family: var(--font-head); }
+    .lang-btn.active { background: var(--green); color: var(--bg); }
+    .lang-btn:hover:not(.active) { color: var(--green); background: var(--green-dim); }
+    .mobile-menu { display: none; position: fixed; inset: 0; z-index: 99; background: var(--bg2); padding: 100px 28px 40px; flex-direction: column; gap: 28px; overflow-y: auto; }
     .mobile-menu.open { display: flex; }
     .mobile-menu a { font-family: var(--font-head); font-size: 2rem; font-weight: 700; color: var(--text); }
     .mobile-menu a:hover { color: var(--green); }
-
-    /* ── Light mode overrides ── */
-    html.light .about-card,
-    html.light .skill-category,
-    html.light .edu-card,
-    html.light .service-card,
-    html.light .project-card,
-    html.light .contact-item,
-    html.light .contact-form-card {
-      box-shadow: 0 2px 16px rgba(0,0,0,.07);
-    }
-    html.light .section-title { color: #0f2d14; }
-    html.light .hero-name { color: #0f2d14; }
-    html.light .motto-box { background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%); }
-    html.light body::before { opacity: .15; }
-
-    /* ════════════════════════════════════
-       HERO
-    ════════════════════════════════════ */
-    #hero {
-      min-height: 100vh; display: flex; align-items: center;
-      padding-top: 80px;
-      background:
-        radial-gradient(ellipse 60% 50% at 70% 50%, rgba(34,197,94,.07) 0%, transparent 70%),
-        radial-gradient(ellipse 40% 40% at 10% 80%, rgba(22,163,74,.05) 0%, transparent 60%);
-    }
-    .hero-grid {
-      display: grid; grid-template-columns: 1fr 420px;
-      gap: 60px; align-items: center;
-    }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--green-dim); border: 1px solid var(--border);
-      border-radius: 40px; padding: 6px 16px; margin-bottom: 28px;
-      font-size: .8rem; font-weight: 600; color: var(--green); letter-spacing: .06em; text-transform: uppercase;
-    }
+    .mobile-lang { display: flex; gap: 12px; margin-top: 20px; justify-content: center; }
+    /* Hero + Avatar with photo Me.jpg */
+    #hero { min-height: 100vh; display: flex; align-items: center; padding-top: 80px; background: radial-gradient(ellipse 60% 50% at 70% 50%, rgba(34,197,94,.07) 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 10% 80%, rgba(22,163,74,.05) 0%, transparent 60%); }
+    .hero-grid { display: grid; grid-template-columns: 1fr 420px; gap: 60px; align-items: center; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--green-dim); border: 1px solid var(--border); border-radius: 40px; padding: 6px 16px; margin-bottom: 28px; font-size: .8rem; font-weight: 600; color: var(--green); letter-spacing: .06em; text-transform: uppercase; }
     .hero-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
     @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
-    .hero-name {
-      font-family: var(--font-head); font-size: clamp(2.8rem,6vw,5.2rem);
-      font-weight: 800; line-height: 1.0; color: var(--white); margin-bottom: 8px;
-    }
+    .hero-name { font-family: var(--font-head); font-size: clamp(2.8rem,6vw,5.2rem); font-weight: 800; line-height: 1.0; color: var(--white); margin-bottom: 8px; }
     .hero-name .accent { color: var(--green); display: block; }
-    .hero-title {
-      font-family: var(--font-head); font-size: clamp(1rem,2vw,1.25rem);
-      font-weight: 600; color: var(--text2); margin-bottom: 28px;
-      letter-spacing: .08em; text-transform: uppercase;
-    }
+    .hero-title { font-family: var(--font-head); font-size: clamp(1rem,2vw,1.25rem); font-weight: 600; color: var(--text2); margin-bottom: 28px; letter-spacing: .08em; text-transform: uppercase; }
     .hero-desc { font-size: 1.08rem; color: var(--text2); max-width: 520px; line-height: 1.75; margin-bottom: 40px; }
     .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 13px 28px; border-radius: 8px; font-family: var(--font-head);
-      font-weight: 700; font-size: .92rem; cursor: pointer; border: none;
-      transition: all var(--transition); text-decoration: none;
-    }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; border-radius: 8px; font-family: var(--font-head); font-weight: 700; font-size: .92rem; cursor: pointer; border: none; transition: all var(--transition); text-decoration: none; }
     .btn-primary { background: var(--green); color: var(--bg); }
     .btn-primary:hover { background: var(--white); color: var(--bg); transform: translateY(-2px); box-shadow: 0 12px 32px var(--green-glow); }
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
@@ -248,436 +125,76 @@
     .hero-stats { display: flex; gap: 40px; margin-top: 48px; }
     .stat-num { font-family: var(--font-head); font-size: 2.2rem; font-weight: 800; color: var(--white); line-height: 1; }
     .stat-label { font-size: .8rem; color: var(--text3); margin-top: 4px; letter-spacing: .04em; }
-    /* Avatar card */
-    .avatar-wrap {
-      position: relative; display: flex; flex-direction: column; align-items: center;
-    }
-    .avatar-card {
-      position: relative; width: 320px; height: 380px; border-radius: 24px;
-      background: var(--card); border: 1px solid var(--border);
-      overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
-    }
-    .avatar-card::before {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(135deg, rgba(74,222,128,.08) 0%, transparent 60%);
-    }
-    .avatar-initials {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-60%);
-      font-family: var(--font-head); font-size: 6rem; font-weight: 800;
-      color: var(--green); opacity: .15; user-select: none;
-      line-height: 1;
-    }
-    .avatar-person {
-      width: 240px; height: 260px;
-      background: linear-gradient(180deg, transparent 0%, var(--card) 100%);
-      display: flex; align-items: center; justify-content: center;
-      position: relative; z-index: 1;
-    }
-    .avatar-svg { width: 180px; opacity: .7; }
-    .avatar-tag {
-      position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
-      background: var(--bg3); border: 1px solid var(--border);
-      border-radius: 40px; padding: 10px 22px;
-      display: flex; align-items: center; gap: 10px;
-      white-space: nowrap; z-index: 2;
-    }
-    .avatar-tag-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; flex-shrink: 0; }
+    /* Avatar card with photo Me.jpg */
+    .avatar-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .avatar-card { position: relative; width: 320px; height: 380px; border-radius: 24px; background: var(--card); border: 1px solid var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); }
+    .avatar-img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; transition: transform .4s ease; }
+    .avatar-card:hover .avatar-img { transform: scale(1.02); }
+    .avatar-tag { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); background: var(--bg3); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 40px; padding: 10px 22px; display: flex; align-items: center; gap: 10px; white-space: nowrap; z-index: 2; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .avatar-tag-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
     .avatar-tag-text { font-size: .8rem; font-weight: 600; color: var(--text2); }
-    .floating-chip {
-      position: absolute; background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 14px; font-size: .75rem; font-weight: 600;
-      color: var(--green); white-space: nowrap;
-    }
+    .floating-chip { position: absolute; background: var(--card); backdrop-filter: blur(4px); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; font-size: .75rem; font-weight: 600; color: var(--green); white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
     .chip1 { top: 60px; right: -20px; animation: float1 4s ease-in-out infinite; }
     .chip2 { top: 160px; left: -30px; animation: float2 4.5s ease-in-out infinite; }
     .chip3 { bottom: 60px; right: -24px; animation: float1 5s ease-in-out infinite; }
     @keyframes float1 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
     @keyframes float2 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(10px)} }
-
-    /* ════════════════════════════════════
-       ABOUT
-    ════════════════════════════════════ */
-    #about { background: var(--bg2); }
+    /* Other sections unchanged */
     .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
-    .about-visual { position: relative; }
-    .about-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 36px; position: relative; overflow: hidden;
-    }
-    .about-card::after {
-      content: ''; position: absolute; top: 0; right: 0;
-      width: 200px; height: 200px;
-      background: radial-gradient(circle, var(--green-dim) 0%, transparent 70%);
-    }
-    .about-card-icon { font-size: 2.4rem; margin-bottom: 18px; }
-    .about-card h3 { font-family: var(--font-head); font-size: 1.1rem; color: var(--white); margin-bottom: 8px; }
-    .about-card p { color: var(--text2); font-size: .93rem; }
-    .about-cards-stack { display: flex; flex-direction: column; gap: 16px; }
-    .motto-box {
-      background: linear-gradient(135deg, var(--green3) 0%, var(--green2) 100%);
-      border-radius: var(--radius); padding: 28px;
-      display: flex; gap: 16px; align-items: flex-start; margin-top: 24px;
-    }
-    .motto-quote { font-size: 3rem; color: rgba(0,0,0,.25); font-family: Georgia, serif; line-height: .8; flex-shrink: 0; }
-    .motto-text { font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; color: var(--bg); line-height: 1.3; }
-    .motto-attr { font-size: .8rem; color: rgba(0,0,0,.5); margin-top: 6px; }
-
-    /* ════════════════════════════════════
-       SKILLS
-    ════════════════════════════════════ */
-    #skills { background: var(--bg); }
-    .skills-header { margin-bottom: 60px; }
+    .about-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 36px; position: relative; overflow: hidden; }
+    .motto-box { background: linear-gradient(135deg, var(--green3) 0%, var(--green2) 100%); border-radius: var(--radius); padding: 28px; display: flex; gap: 16px; align-items: flex-start; margin-top: 24px; }
     .skills-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 24px; }
-    .skill-category {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 32px;
-      transition: border-color var(--transition), transform var(--transition);
-    }
-    .skill-category:hover { border-color: var(--green); transform: translateY(-4px); }
-    .skill-cat-title {
-      font-family: var(--font-head); font-size: 1rem; font-weight: 700;
-      color: var(--green); margin-bottom: 24px;
-      display: flex; align-items: center; gap: 10px;
-    }
-    .skill-cat-title span { font-size: 1.4rem; }
-    .skill-item { margin-bottom: 20px; }
-    .skill-item:last-child { margin-bottom: 0; }
-    .skill-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .skill-name { font-size: .9rem; font-weight: 500; color: var(--text); }
-    .skill-pct { font-size: .78rem; color: var(--green); font-weight: 600; }
-    .skill-bar { height: 5px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
-    .skill-fill {
-      height: 100%; background: linear-gradient(90deg, var(--green3), var(--green));
-      border-radius: 4px; width: 0;
-      transition: width 1.2s cubic-bezier(.4,0,.2,1);
-    }
-    .tools-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-    .tool-pill {
-      background: var(--bg3); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 18px;
-      font-size: .84rem; color: var(--text2);
-      display: flex; align-items: center; gap: 8px;
-      transition: all var(--transition);
-    }
-    .tool-pill:hover { background: var(--green-dim); border-color: var(--green); color: var(--green); }
-    .tool-pill span { font-size: 1.1rem; }
-
-    /* ════════════════════════════════════
-       PROJECTS
-    ════════════════════════════════════ */
-    #projects { background: var(--bg2); }
+    .skill-category { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; }
     .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px,1fr)); gap: 28px; margin-top: 60px; }
-    .project-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 20px; overflow: hidden;
-      transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
-    }
-    .project-card:hover { border-color: var(--green); transform: translateY(-6px); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
-    .project-header {
-      height: 200px; position: relative; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .project-header-bg {
-      position: absolute; inset: 0;
-      background: linear-gradient(135deg, var(--bg3) 0%, #0c1f0c 100%);
-    }
-    .project-header-pattern {
-      position: absolute; inset: 0; opacity: .4;
-      background-image: repeating-linear-gradient(
-        45deg, var(--border) 0, var(--border) 1px, transparent 0, transparent 50%
-      );
-      background-size: 28px 28px;
-    }
-    .project-icon { font-size: 3.5rem; position: relative; z-index: 1; }
-    .project-num {
-      position: absolute; top: 20px; right: 20px;
-      font-family: var(--font-head); font-size: .7rem; font-weight: 800;
-      color: var(--green); letter-spacing: .12em;
-      background: var(--green-dim); border: 1px solid var(--border);
-      padding: 4px 12px; border-radius: 20px;
-    }
+    .project-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; transition: transform .3s, border-color .3s; }
+    .project-card:hover { transform: translateY(-6px); border-color: var(--green); }
+    .project-header { height: 140px; position: relative; background: linear-gradient(135deg, var(--bg3) 0%, #0c1f0c 100%); display: flex; align-items: center; justify-content: center; }
+    .project-icon { font-size: 3rem; }
     .project-body { padding: 32px; }
     .project-title { font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; color: var(--white); margin-bottom: 12px; }
-    .project-desc { color: var(--text2); font-size: .94rem; line-height: 1.7; margin-bottom: 24px; }
-    .project-role {
-      background: var(--green-dim); border-left: 3px solid var(--green);
-      padding: 10px 16px; border-radius: 0 8px 8px 0;
-      font-size: .84rem; color: var(--green); margin-bottom: 24px;
-    }
-    .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tech-tag {
-      background: var(--bg3); border: 1px solid var(--border);
-      border-radius: 6px; padding: 5px 12px;
-      font-size: .78rem; font-weight: 600; color: var(--text2);
-    }
-
-    /* ════════════════════════════════════
-       EDUCATION
-    ════════════════════════════════════ */
-    #education { background: var(--bg); }
-    .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 60px; }
-    .edu-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 32px;
-      transition: border-color var(--transition), transform var(--transition);
-      position: relative; overflow: hidden;
-    }
-    .edu-card::before {
-      content: ''; position: absolute; top: 0; left: 0;
-      width: 4px; height: 100%;
-      background: linear-gradient(180deg, var(--green3), var(--green));
-    }
-    .edu-card:hover { border-color: var(--green); transform: translateY(-4px); }
-    .edu-icon { font-size: 2rem; margin-bottom: 16px; }
-    .edu-type {
-      font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-      color: var(--green); margin-bottom: 8px;
-    }
-    .edu-title { font-family: var(--font-head); font-size: 1.15rem; font-weight: 700; color: var(--white); margin-bottom: 6px; }
-    .edu-sub { font-size: .9rem; color: var(--text2); }
-    .cert-card {
-      grid-column: 1/-1;
-      background: linear-gradient(135deg, rgba(22,163,74,.15) 0%, rgba(74,222,128,.05) 100%);
-      border-color: rgba(74,222,128,.3);
-      display: flex; gap: 24px; align-items: center;
-    }
-    .cert-badge {
-      width: 60px; height: 60px; background: var(--green3); border-radius: 14px;
-      display: flex; align-items: center; justify-content: center; font-size: 1.8rem;
-      flex-shrink: 0;
-    }
-    .cert-info .edu-type { color: var(--green2); }
-    .cert-info .edu-title { font-size: 1.3rem; }
-
-    /* ════════════════════════════════════
-       SERVICES
-    ════════════════════════════════════ */
-    #services { background: var(--bg2); }
+    .project-desc { color: var(--text2); font-size: .94rem; margin-bottom: 20px; }
+    .project-role { background: var(--green-dim); border-left: 3px solid var(--green); padding: 8px 16px; font-size: .8rem; margin-bottom: 20px; color: var(--green); }
+    .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tech-tag { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 4px 12px; font-size: .75rem; }
+    .project-buttons { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+    .btn-sm { padding: 8px 18px; font-size: .8rem; }
     .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 60px; }
-    .service-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 32px;
-      transition: all var(--transition);
-      position: relative; overflow: hidden; cursor: default;
-    }
-    .service-card::after {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(135deg, var(--green-dim), transparent);
-      opacity: 0; transition: opacity var(--transition);
-    }
+    .service-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; transition: all .3s; }
     .service-card:hover { border-color: var(--green); transform: translateY(-4px); }
-    .service-card:hover::after { opacity: 1; }
-    .service-icon { font-size: 2.2rem; margin-bottom: 20px; position: relative; z-index: 1; }
-    .service-title { font-family: var(--font-head); font-size: 1.02rem; font-weight: 700; color: var(--white); margin-bottom: 10px; position: relative; z-index: 1; }
-    .service-desc { font-size: .88rem; color: var(--text2); line-height: 1.65; position: relative; z-index: 1; }
-    .service-arrow { margin-top: 20px; color: var(--green); font-size: 1.2rem; opacity: 0; transform: translateX(-6px); transition: all var(--transition); position: relative; z-index: 1; }
-    .service-card:hover .service-arrow { opacity: 1; transform: none; }
-
-    /* ════════════════════════════════════
-       CONTACT
-    ════════════════════════════════════ */
-    #contact { background: var(--bg); }
     .contact-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
-    .contact-info { display: flex; flex-direction: column; gap: 20px; margin-top: 40px; }
-    .contact-item {
-      display: flex; gap: 18px; align-items: flex-start;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 22px;
-      transition: border-color var(--transition);
-    }
-    .contact-item:hover { border-color: var(--green); }
-    .contact-item-icon {
-      width: 44px; height: 44px; background: var(--green-dim); border: 1px solid var(--border);
-      border-radius: 10px; display: flex; align-items: center; justify-content: center;
-      font-size: 1.2rem; flex-shrink: 0;
-    }
-    .contact-item-label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--green); margin-bottom: 4px; }
-    .contact-item-value { color: var(--text); font-size: .95rem; }
-    .contact-item-value a { color: var(--text); }
-    .contact-item-value a:hover { color: var(--green); }
-    .contact-form-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 20px; padding: 40px;
-    }
-    .form-title { font-family: var(--font-head); font-size: 1.4rem; font-weight: 700; color: var(--white); margin-bottom: 6px; }
-    .form-sub { color: var(--text2); font-size: .9rem; margin-bottom: 28px; }
-    .form-group { margin-bottom: 20px; }
-    .form-group label { display: block; font-size: .83rem; font-weight: 600; color: var(--text2); margin-bottom: 8px; letter-spacing: .04em; }
-    .form-group input, .form-group textarea {
-      width: 100%; background: var(--bg3); border: 1px solid var(--border);
-      border-radius: 10px; padding: 13px 16px; color: var(--text);
-      font-family: var(--font-body); font-size: .94rem;
-      transition: border-color var(--transition), box-shadow var(--transition);
-      outline: none; resize: none;
-    }
-    .form-group input:focus, .form-group textarea:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(74,222,128,.08);
-    }
-    .form-group textarea { height: 130px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .form-submit { width: 100%; }
-
-    /* ════════════════════════════════════
-       FOOTER
-    ════════════════════════════════════ */
-    footer {
-      background: var(--bg2); border-top: 1px solid var(--border);
-      padding: 56px 0 32px;
-    }
-    .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
-    .footer-brand .nav-logo { font-size: 1.4rem; margin-bottom: 14px; display: block; }
-    .footer-brand p { color: var(--text2); font-size: .9rem; line-height: 1.65; max-width: 280px; }
-    .footer-col h4 { font-family: var(--font-head); font-size: .82rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin-bottom: 20px; }
-    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-    .footer-col ul a { color: var(--text2); font-size: .9rem; transition: color var(--transition); }
-    .footer-col ul a:hover { color: var(--green); }
-    .footer-bottom {
-      border-top: 1px solid var(--border); padding-top: 28px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .footer-bottom p { color: var(--text3); font-size: .84rem; }
-    .footer-heart { color: var(--green); }
-    .social-links { display: flex; gap: 12px; }
-    .social-link {
-      width: 38px; height: 38px; border-radius: 9px;
-      background: var(--bg3); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1rem; color: var(--text2);
-      transition: all var(--transition);
-    }
+    .contact-item { display: flex; gap: 18px; align-items: flex-start; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 16px; }
+    .social-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .social-link { width: 38px; height: 38px; border-radius: 9px; background: var(--bg3); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; transition: all var(--transition); }
     .social-link:hover { background: var(--green-dim); border-color: var(--green); color: var(--green); transform: translateY(-2px); }
-
-    /* ════════════════════════════════════
-       RESPONSIVE
-    ════════════════════════════════════ */
-    @media (max-width: 1024px) {
-      .hero-grid { grid-template-columns: 1fr; }
-      .avatar-wrap { display: none; }
-      .about-grid { grid-template-columns: 1fr; gap: 48px; }
-      .projects-grid { grid-template-columns: 1fr; }
-      .services-grid { grid-template-columns: repeat(2,1fr); }
-      .contact-wrap { grid-template-columns: 1fr; gap: 48px; }
-      .footer-grid { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 768px) {
-      section { padding: 80px 0; }
-      .nav-links { display: none; }
-      .burger { display: flex; }
-      .edu-grid { grid-template-columns: 1fr; }
-      .services-grid { grid-template-columns: 1fr; }
-      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
-      .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
-      .hero-stats { gap: 24px; }
-      .form-row { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 480px) {
-      .container { padding: 0 18px; }
-      .projects-grid { grid-template-columns: 1fr; }
-    }
+    footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 56px 0 32px; }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; border-top: 1px solid var(--border); padding-top: 28px; margin-top: 20px; }
+    @media (max-width: 1024px) { .hero-grid { grid-template-columns: 1fr; } .avatar-wrap { display: flex; justify-content: center; margin-top: 20px; } .about-grid { grid-template-columns: 1fr; } .services-grid { grid-template-columns: repeat(2,1fr); } .contact-wrap { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .nav-links { display: none; } .burger { display: flex; } .services-grid { grid-template-columns: 1fr; } .projects-grid { grid-template-columns: 1fr; } .lang-selector { margin-right: 8px; } }
   </style>
 </head>
 <body>
+<nav id="navbar"><div class="container nav-inner"><a href="#hero" class="nav-logo">CB<span>.</span></a><ul class="nav-links"><li><a href="#about" data-key="navAbout">About</a></li><li><a href="#skills" data-key="navSkills">Skills</a></li><li><a href="#projects" data-key="navProjects">Projects</a></li><li><a href="#education" data-key="navEducation">Education</a></li><li><a href="#services" data-key="navServices">Services</a></li><li><a href="#contact" class="nav-cta" data-key="navContact">Contact</a></li></ul><div class="nav-right"><div class="lang-selector"><button class="lang-btn" data-lang="en">EN</button><button class="lang-btn" data-lang="fr">FR</button><button class="lang-btn" data-lang="rw">KIN</button></div><button class="theme-toggle" id="themeToggle"><div class="theme-toggle-knob"><span class="icon-dark">🌙</span><span class="icon-light">☀️</span></div></button><div class="burger" id="burger"><span></span><span></span><span></span></div></div></div></nav>
+<div class="mobile-menu" id="mobileMenu"><a href="#about" data-key="navAbout">About</a><a href="#skills" data-key="navSkills">Skills</a><a href="#projects" data-key="navProjects">Projects</a><a href="#education" data-key="navEducation">Education</a><a href="#services" data-key="navServices">Services</a><a href="#contact" data-key="navContact">Contact</a><div class="mobile-lang"><button class="lang-btn" data-lang="en">EN</button><button class="lang-btn" data-lang="fr">FR</button><button class="lang-btn" data-lang="rw">KIN</button></div></div>
 
-<!-- ══ NAVBAR ══ -->
-<nav id="navbar">
-  <div class="container nav-inner">
-    <a href="#hero" class="nav-logo">CB<span>.</span></a>
-    <ul class="nav-links">
-      <li><a href="#about">About</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#education">Education</a></li>
-      <li><a href="#services">Services</a></li>
-      <li><a href="#contact" class="nav-cta">Contact</a></li>
-    </ul>
-    <div class="nav-right">
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-        <div class="theme-toggle-knob">
-          <span class="icon-dark">🌙</span>
-          <span class="icon-light">☀️</span>
-        </div>
-      </button>
-      <div class="burger" id="burger" role="button" aria-label="Open menu">
-        <span></span><span></span><span></span>
-      </div>
-    </div>
-  </div>
-</nav>
-
-<!-- ══ MOBILE MENU ══ -->
-<div class="mobile-menu" id="mobileMenu">
-  <a href="#about" class="mobile-link">About</a>
-  <a href="#skills" class="mobile-link">Skills</a>
-  <a href="#projects" class="mobile-link">Projects</a>
-  <a href="#education" class="mobile-link">Education</a>
-  <a href="#services" class="mobile-link">Services</a>
-  <a href="#contact" class="mobile-link">Contact</a>
-</div>
-
-<!-- ══════════════════════════════════
-     HERO
-══════════════════════════════════ -->
+<!-- Hero Section with PHOTO Me.jpg -->
 <section id="hero">
   <div class="container">
     <div class="hero-grid">
-      <!-- Left -->
       <div>
-        <div class="hero-badge reveal">📍 Kinyinya, Gasabo, Kigali, Rwanda</div>
-        <h1 class="hero-name reveal reveal-delay-1">
-          Cyubahiro
-          <span class="accent">Billy</span>
-        </h1>
-        <p class="hero-title reveal reveal-delay-2">Full Stack Developer</p>
-        <p class="hero-desc reveal reveal-delay-3">
-          I'm passionate about building modern, responsive, and user-friendly web applications
-          that solve real-world problems and help businesses achieve their digital goals.
-        </p>
-        <div class="hero-actions reveal reveal-delay-4">
-          <a href="#projects" class="btn btn-primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 17l6-5-6-5"/></svg>
-            View Projects
-          </a>
-          <a href="#contact" class="btn btn-outline">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            Get in Touch
-          </a>
-        </div>
-        <div class="hero-stats reveal">
-          <div>
-            <div class="stat-num">2+</div>
-            <div class="stat-label">Projects Built</div>
-          </div>
-          <div>
-            <div class="stat-num">5+</div>
-            <div class="stat-label">Technologies</div>
-          </div>
-          <div>
-            <div class="stat-num">1</div>
-            <div class="stat-label">Certification</div>
-          </div>
-        </div>
+        <div class="hero-badge reveal" data-key="heroBadge">📍 Kinyinya, Gasabo, Kigali, Rwanda</div>
+        <h1 class="hero-name reveal reveal-delay-1">Cyubahiro <span class="accent">Billy</span></h1>
+        <p class="hero-title reveal reveal-delay-2" data-key="heroTitle">Full Stack Developer</p>
+        <p class="hero-desc reveal reveal-delay-3" data-key="heroDesc">Passionate about modern web apps that solve real problems — clean code, creative vision, and seamless UX.</p>
+        <div class="hero-actions reveal reveal-delay-4"><a href="#projects" class="btn btn-primary" data-key="heroBtnProjects">✨ View Projects</a><a href="#contact" class="btn btn-outline" data-key="heroBtnContact">📬 Get in Touch</a></div>
+        <div class="hero-stats reveal"><div><div class="stat-num">2+</div><div class="stat-label" data-key="statProjects">Projects Built</div></div><div><div class="stat-num">5+</div><div class="stat-label" data-key="statTech">Technologies</div></div><div><div class="stat-num">1</div><div class="stat-label" data-key="statCert">Certification</div></div></div>
       </div>
-
-      <!-- Right — avatar card -->
+      <!-- AVATAR CARD WITH LOCAL IMAGE "Me.jpg" -->
       <div class="avatar-wrap">
         <div class="avatar-card">
-          <img
-            src="photo.jpg"
-            alt="Cyubahiro Billy"
-            id="profilePhoto"
-            style="width:100%;height:100%;object-fit:cover;object-position:center top;position:absolute;inset:0;border-radius:24px;"
-            onerror="this.style.display='none';document.getElementById('avatarFallback').style.display='flex';"
-          />
-          <div id="avatarFallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:10px;">
-            <div class="avatar-initials" style="position:static;opacity:.3;font-size:5rem;">CB</div>
-            <p style="color:var(--text3);font-size:.8rem;">Add your photo URL</p>
-          </div>
-          <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,.45) 0%, transparent 50%);border-radius:24px;pointer-events:none;"></div>
-          <div>
+          <img src="Me.jpg" alt="Cyubahiro Billy - Portrait" class="avatar-img" id="profileAvatar" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23131a13\'/%3E%3Ctext x=\'50\' y=\'55\' font-size=\'14\' text-anchor=\'middle\' fill=\'%234ade80\'%3ECB%3C/text%3E%3C/svg%3E';" />
           <div class="avatar-tag">
             <div class="avatar-tag-dot"></div>
-            <div class="avatar-tag-text">Available for work</div>
+            <div class="avatar-tag-text" data-key="availableTag">Available for work</div>
           </div>
         </div>
         <div class="floating-chip chip1">⚡ Vue.js</div>
@@ -688,477 +205,52 @@
   </div>
 </section>
 
-<!-- ══════════════════════════════════
-     ABOUT
-══════════════════════════════════ -->
-<section id="about">
-  <div class="container">
-    <div class="about-grid">
-      <div>
-        <p class="section-label reveal">About Me</p>
-        <h2 class="section-title reveal reveal-delay-1">Turning ideas into<br><span>digital reality</span></h2>
-        <p class="section-desc reveal reveal-delay-2" style="margin-bottom:28px;">
-          I am a passionate Full Stack Developer dedicated to building modern, responsive, and
-          user-friendly web applications. I enjoy transforming ideas into functional digital
-          solutions that solve real-world problems.
-        </p>
-        <p class="section-desc reveal reveal-delay-3">
-          I continuously improve my technical skills and strive to deliver high-quality work
-          that helps businesses and individuals achieve their goals.
-        </p>
-        <div class="motto-box reveal reveal-delay-4">
-          <div class="motto-quote">"</div>
-          <div>
-            <div class="motto-text">Work Done Well</div>
-            <div class="motto-attr">— Personal Motto</div>
-          </div>
-        </div>
-      </div>
-      <div class="about-cards-stack">
-        <div class="about-card reveal">
-          <div class="about-card-icon">🎯</div>
-          <h3>Goal-Oriented</h3>
-          <p>Seeking opportunities to work with clients and organizations, solving real-world problems through technology.</p>
-        </div>
-        <div class="about-card reveal reveal-delay-1">
-          <div class="about-card-icon">🚀</div>
-          <h3>Continuous Learner</h3>
-          <p>Constantly exploring new technologies and frameworks to stay at the forefront of modern web development.</p>
-        </div>
-        <div class="about-card reveal reveal-delay-2">
-          <div class="about-card-icon">🤝</div>
-          <h3>Collaborative Builder</h3>
-          <p>I thrive when transforming client visions into polished, functional, and maintainable products.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- About Section -->
+<section id="about"><div class="container"><div class="about-grid"><div><p class="section-label reveal" data-key="aboutLabel">About Me</p><h2 class="section-title reveal reveal-delay-1">Turning ideas into<br><span data-key="aboutSpan">digital reality</span></h2><p class="section-desc reveal reveal-delay-2" data-key="aboutDesc1">I'm a full-stack developer focused on building impactful, responsive web experiences. I turn concepts into functional solutions that drive real value.</p><div class="motto-box reveal reveal-delay-4"><div class="motto-quote">"</div><div><div class="motto-text" data-key="mottoText">Work Done Well</div><div class="motto-attr" data-key="mottoAttr">— Personal Motto</div></div></div></div><div class="about-cards-stack"><div class="about-card reveal"><div class="about-card-icon">🎯</div><h3 data-key="goalTitle">Goal-Oriented</h3><p data-key="goalDesc">Solving real-world problems with technology.</p></div><div class="about-card reveal reveal-delay-1"><div class="about-card-icon">🚀</div><h3 data-key="learnTitle">Continuous Learner</h3><p data-key="learnDesc">Always exploring modern frameworks & tools.</p></div><div class="about-card reveal reveal-delay-2"><div class="about-card-icon">🤝</div><h3 data-key="collabTitle">Collaborative</h3><p data-key="collabDesc">Turning client visions into polished products.</p></div></div></div></div></section>
 
-<!-- ══════════════════════════════════
-     SKILLS
-══════════════════════════════════ -->
-<section id="skills">
-  <div class="container">
-    <div class="skills-header">
-      <p class="section-label reveal">Technical Arsenal</p>
-      <h2 class="section-title reveal reveal-delay-1">Skills &amp; <span>Expertise</span></h2>
-      <p class="section-desc reveal reveal-delay-2">
-        A curated set of technologies and tools I use to build world-class web applications.
-      </p>
-    </div>
-    <div class="skills-categories">
-      <!-- Frontend -->
-      <div class="skill-category reveal">
-        <div class="skill-cat-title"><span>🎨</span> Frontend</div>
-        <div class="skill-item">
-          <div class="skill-info"><span class="skill-name">HTML5</span><span class="skill-pct">90%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
-        </div>
-        <div class="skill-item">
-          <div class="skill-info"><span class="skill-name">CSS3</span><span class="skill-pct">85%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
-        </div>
-        <div class="skill-item">
-          <div class="skill-info"><span class="skill-name">JavaScript</span><span class="skill-pct">80%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
-        </div>
-        <div class="skill-item">
-          <div class="skill-info"><span class="skill-name">Vue.js</span><span class="skill-pct">78%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="78"></div></div>
-        </div>
-      </div>
-      <!-- Backend -->
-      <div class="skill-category reveal reveal-delay-1">
-        <div class="skill-cat-title"><span>⚙️</span> Backend</div>
-        <div class="skill-item">
-          <div class="skill-info"><span class="skill-name">Node.js</span><span class="skill-pct">75%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="75"></div></div>
-        </div>
-      </div>
-      <!-- Database -->
-      <div class="skill-category reveal reveal-delay-2">
-        <div class="skill-cat-title"><span>🗄️</span> Database</div>
-        <div class="skill-item">
-          <div class="skill-info"><span class="skill-name">MongoDB</span><span class="skill-pct">72%</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="72"></div></div>
-        </div>
-      </div>
-    </div>
-    <!-- Tools -->
-    <div style="margin-top:40px;">
-      <p class="section-label reveal" style="margin-bottom:16px;">Tools &amp; Workflow</p>
-      <div class="tools-grid">
-        <div class="tool-pill reveal"><span>📦</span> Git</div>
-        <div class="tool-pill reveal reveal-delay-1"><span>🐙</span> GitHub</div>
-        <div class="tool-pill reveal reveal-delay-2"><span>💻</span> VS Code</div>
-        <div class="tool-pill reveal reveal-delay-3"><span>🎨</span> Figma</div>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- Skills -->
+<section id="skills"><div class="container"><div class="skills-header"><p class="section-label reveal" data-key="skillsLabel">Technical Arsenal</p><h2 class="section-title reveal reveal-delay-1">Skills &amp; <span data-key="skillsSpan">Expertise</span></h2></div><div class="skills-categories"><div class="skill-category reveal"><div class="skill-cat-title">🎨 Frontend</div><div class="skill-item"><div class="skill-info"><span>HTML5/CSS3</span><span>90%</span></div><div class="skill-bar"><div class="skill-fill" data-width="90"></div></div></div><div class="skill-item"><div class="skill-info"><span>JavaScript</span><span>85%</span></div><div class="skill-bar"><div class="skill-fill" data-width="85"></div></div></div><div class="skill-item"><div class="skill-info"><span>Vue.js</span><span>80%</span></div><div class="skill-bar"><div class="skill-fill" data-width="80"></div></div></div></div><div class="skill-category reveal reveal-delay-1"><div class="skill-cat-title">⚙️ Backend</div><div class="skill-item"><div class="skill-info"><span>Node.js</span><span>75%</span></div><div class="skill-bar"><div class="skill-fill" data-width="75"></div></div></div></div><div class="skill-category reveal reveal-delay-2"><div class="skill-cat-title">🗄️ Database</div><div class="skill-item"><div class="skill-info"><span>MongoDB</span><span>72%</span></div><div class="skill-bar"><div class="skill-fill" data-width="72"></div></div></div></div></div><div class="tools-grid" style="display:flex; gap:12px; margin-top:40px; flex-wrap:wrap;"><div class="tool-pill">📦 Git</div><div class="tool-pill">🐙 GitHub</div><div class="tool-pill">💻 VS Code</div><div class="tool-pill">🎨 Figma</div></div></div></section>
 
-<!-- ══════════════════════════════════
-     PROJECTS
-══════════════════════════════════ -->
-<section id="projects">
-  <div class="container">
-    <p class="section-label reveal">Portfolio</p>
-    <h2 class="section-title reveal reveal-delay-1">Featured <span>Projects</span></h2>
-    <p class="section-desc reveal reveal-delay-2">
-      Real-world applications built with passion, purpose, and modern technologies.
-    </p>
-    <div class="projects-grid">
-      <!-- Project 1 -->
-      <div class="project-card reveal reveal-delay-1">
-        <div class="project-header">
-          <div class="project-header-bg"></div>
-          <div class="project-header-pattern"></div>
-          <div class="project-icon">🌍</div>
-          <div class="project-num">01 / Project</div>
-        </div>
-        <div class="project-body">
-          <h3 class="project-title">Tembera Urwanda</h3>
-          <p class="project-desc">
-            A tourism platform designed to help tourists discover attractions, destinations,
-            culture, and travel opportunities across the beautiful country of Rwanda.
-          </p>
-          <div class="project-role">
-            👤 Role: Sole Designer &amp; Developer — built independently from scratch.
-          </div>
-          <div class="tech-tags">
-            <span class="tech-tag">Vue.js</span>
-            <span class="tech-tag">HTML5</span>
-            <span class="tech-tag">CSS3</span>
-            <span class="tech-tag">JavaScript</span>
-          </div>
-          <a href="https://tembera-urwanda-project.vercel.app" target="_blank" rel="noopener" class="btn btn-outline" style="margin-top:24px;font-size:.85rem;padding:10px 20px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            View Live Project
-          </a>
-        </div>
-      </div>
-      <!-- Project 2 -->
-      <div class="project-card reveal reveal-delay-2">
-        <div class="project-header">
-          <div class="project-header-bg"></div>
-          <div class="project-header-pattern"></div>
-          <div class="project-icon">🤝</div>
-          <div class="project-num">02 / Project</div>
-        </div>
-        <div class="project-body">
-          <h3 class="project-title">Connect Youth Rwanda</h3>
-          <p class="project-desc">
-            A platform that connects young people with employment opportunities, career
-            resources, and professional development opportunities across Rwanda.
-          </p>
-          <div class="project-role">
-            👤 Role: Planned, designed, and developed entirely independently.
-          </div>
-          <div class="tech-tags">
-            <span class="tech-tag">Vue.js</span>
-            <span class="tech-tag">HTML5</span>
-            <span class="tech-tag">CSS3</span>
-            <span class="tech-tag">JavaScript</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- Projects with repos -->
+<section id="projects"><div class="container"><p class="section-label reveal" data-key="projectsLabel">Portfolio</p><h2 class="section-title reveal reveal-delay-1">Featured <span data-key="projectsSpan">Projects</span></h2><p class="section-desc reveal reveal-delay-2" data-key="projectsDesc">Each project includes a live demo and full source code — dive into the repository.</p><div class="projects-grid"><div class="project-card reveal reveal-delay-1"><div class="project-header"><div class="project-icon">🌍</div></div><div class="project-body"><h3 class="project-title">Tembera Urwanda</h3><p class="project-desc" data-key="proj1Desc">Tourism discovery platform showcasing Rwanda's attractions, culture, and travel opportunities.</p><div class="project-role" data-key="proj1Role">👤 Role: Sole Designer & Developer (Full Stack)</div><div class="tech-tags"><span class="tech-tag">Vue.js</span><span class="tech-tag">HTML5/CSS3</span><span class="tech-tag">JavaScript</span></div><div class="project-buttons"><a href="https://tembera-urwanda-project.vercel.app" target="_blank" class="btn btn-outline btn-sm" data-key="liveDemo">🔗 Live Demo</a><a href="https://github.com/cyubahirobilly-lab/tembera-urwanda" target="_blank" class="btn btn-outline btn-sm" data-key="viewRepo">📂 View Repository & Code</a></div></div></div><div class="project-card reveal reveal-delay-2"><div class="project-header"><div class="project-icon">🤝</div></div><div class="project-body"><h3 class="project-title">Connect Youth Rwanda</h3><p class="project-desc" data-key="proj2Desc">Platform linking young Rwandans with employment opportunities, career resources, and professional growth.</p><div class="project-role" data-key="proj2Role">👤 Role: Full Stack Independent Developer</div><div class="tech-tags"><span class="tech-tag">Vue.js</span><span class="tech-tag">Node.js</span><span class="tech-tag">MongoDB</span></div><div class="project-buttons"><a href="https://connect-youth-rwanda.vercel.app" target="_blank" class="btn btn-outline btn-sm" data-key="liveDemo">🌐 Live Demo</a><a href="https://github.com/cyubahirobilly-lab/connect-youth-rwanda" target="_blank" class="btn btn-outline btn-sm" data-key="viewRepo">📂 Repository & Source Code</a></div></div></div></div></div></section>
 
-<!-- ══════════════════════════════════
-     EDUCATION
-══════════════════════════════════ -->
-<section id="education">
-  <div class="container">
-    <p class="section-label reveal">Background</p>
-    <h2 class="section-title reveal reveal-delay-1">Education &amp; <span>Certification</span></h2>
-    <p class="section-desc reveal reveal-delay-2">
-      Academic foundations and professional credentials that shape my technical expertise.
-    </p>
-    <div class="edu-grid">
-      <div class="edu-card reveal reveal-delay-1">
-        <div class="edu-icon">🏫</div>
-        <div class="edu-type">Technical Education</div>
-        <div class="edu-title">SOS Technical High School</div>
-        <div class="edu-sub">Hands-on technical training and foundational computing skills.</div>
-      </div>
-      <div class="edu-card reveal reveal-delay-2">
-        <div class="edu-icon">📚</div>
-        <div class="edu-type">Secondary Education</div>
-        <div class="edu-title">Kigali Christian School</div>
-        <div class="edu-sub">Secondary education providing strong academic fundamentals.</div>
-      </div>
-      <div class="edu-card cert-card reveal reveal-delay-3">
-        <div class="cert-badge">🏅</div>
-        <div class="cert-info">
-          <div class="edu-type">Professional Certification</div>
-          <div class="edu-title">SanTech Certification</div>
-          <div class="edu-sub">Industry-recognised certification validating professional web development skills from SanTech Certification Services.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- Education -->
+<section id="education"><div class="container"><p class="section-label reveal" data-key="eduLabel">Background</p><h2 class="section-title reveal reveal-delay-1">Education &amp; <span data-key="eduSpan">Certification</span></h2><div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:40px;"><div class="edu-card" style="background:var(--card); border-radius:var(--radius); padding:28px;"><div class="edu-icon">🏫</div><div class="edu-type" data-key="eduTechType">Technical Education</div><div class="edu-title" data-key="eduTechTitle">SOS Technical High School</div></div><div class="edu-card" style="background:var(--card); border-radius:var(--radius); padding:28px;"><div class="edu-icon">📚</div><div class="edu-type" data-key="eduSecType">Secondary</div><div class="edu-title" data-key="eduSecTitle">Kigali Christian School</div></div><div class="edu-card" style="grid-column:1/-1; background:var(--green-dim); border-radius:var(--radius); padding:28px;"><div class="cert-badge">🏅</div><div><div class="edu-type" data-key="certType">Certification</div><div class="edu-title" data-key="certTitle">SanTech Certification</div><div class="edu-sub" data-key="certDesc">Professional web development skills (Full Stack)</div></div></div></div></div></section>
 
-<!-- ══════════════════════════════════
-     SERVICES
-══════════════════════════════════ -->
-<section id="services">
-  <div class="container">
-    <p class="section-label reveal">What I Offer</p>
-    <h2 class="section-title reveal reveal-delay-1">My <span>Services</span></h2>
-    <p class="section-desc reveal reveal-delay-2">
-      End-to-end web development services tailored to help you achieve your digital goals.
-    </p>
-    <div class="services-grid">
-      <div class="service-card reveal reveal-delay-1">
-        <div class="service-icon">🌐</div>
-        <div class="service-title">Full Stack Development</div>
-        <div class="service-desc">Complete web applications from database to user interface, built with modern frameworks and best practices.</div>
-        <div class="service-arrow">→</div>
-      </div>
-      <div class="service-card reveal reveal-delay-2">
-        <div class="service-icon">🎨</div>
-        <div class="service-title">Frontend Development</div>
-        <div class="service-desc">Beautiful, performant, and interactive UIs using Vue.js, HTML5, CSS3, and JavaScript.</div>
-        <div class="service-arrow">→</div>
-      </div>
-      <div class="service-card reveal reveal-delay-3">
-        <div class="service-icon">⚙️</div>
-        <div class="service-title">Backend Development</div>
-        <div class="service-desc">Robust server-side logic and RESTful APIs using Node.js and MongoDB for scalable applications.</div>
-        <div class="service-arrow">→</div>
-      </div>
-      <div class="service-card reveal reveal-delay-1">
-        <div class="service-icon">✏️</div>
-        <div class="service-title">Website Design</div>
-        <div class="service-desc">Modern, conversion-focused designs crafted in Figma and brought to life with clean, semantic code.</div>
-        <div class="service-arrow">→</div>
-      </div>
-      <div class="service-card reveal reveal-delay-2">
-        <div class="service-icon">🔧</div>
-        <div class="service-title">Website Maintenance</div>
-        <div class="service-desc">Ongoing support, updates, performance optimization, and bug fixing to keep your site running smoothly.</div>
-        <div class="service-arrow">→</div>
-      </div>
-      <div class="service-card reveal reveal-delay-3">
-        <div class="service-icon">📱</div>
-        <div class="service-title">Responsive Web Apps</div>
-        <div class="service-desc">Pixel-perfect, cross-device applications that deliver a flawless experience on any screen size.</div>
-        <div class="service-arrow">→</div>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- Services -->
+<section id="services"><div class="container"><p class="section-label reveal" data-key="servicesLabel">What I Offer</p><h2 class="section-title reveal reveal-delay-1">My <span data-key="servicesSpan">Services</span></h2><div class="services-grid"><div class="service-card"><div class="service-icon">🌐</div><div class="service-title" data-key="serv1Title">Full Stack Development</div><div class="service-desc" data-key="serv1Desc">End-to-end web apps, from DB to UI.</div><div class="service-arrow">→</div></div><div class="service-card"><div class="service-icon">🎨</div><div class="service-title" data-key="serv2Title">Frontend Dev</div><div class="service-desc" data-key="serv2Desc">Modern, reactive interfaces with Vue.js.</div><div class="service-arrow">→</div></div><div class="service-card"><div class="service-icon">⚙️</div><div class="service-title" data-key="serv3Title">Backend APIs</div><div class="service-desc" data-key="serv3Desc">Scalable Node.js + MongoDB solutions.</div><div class="service-arrow">→</div></div></div></div></section>
 
-<!-- ══════════════════════════════════
-     CONTACT
-══════════════════════════════════ -->
-<section id="contact">
-  <div class="container">
-    <p class="section-label reveal">Get In Touch</p>
-    <h2 class="section-title reveal reveal-delay-1">Let's <span>Work Together</span></h2>
-    <div class="contact-wrap">
-      <div>
-        <p class="section-desc reveal reveal-delay-2" style="margin-bottom:0">
-          I'm currently open to new projects and opportunities. Whether you have a project in mind
-          or just want to say hello, my inbox is always open.
-        </p>
-        <div class="contact-info">
-          <div class="contact-item reveal">
-            <div class="contact-item-icon">📧</div>
-            <div>
-              <div class="contact-item-label">Email</div>
-              <div class="contact-item-value"><a href="mailto:cyubahirobilly@gmail.com">cyubahirobilly@gmail.com</a></div>
-            </div>
-          </div>
-          <div class="contact-item reveal reveal-delay-1">
-            <div class="contact-item-icon">📱</div>
-            <div>
-              <div class="contact-item-label">Phone</div>
-              <div class="contact-item-value"><a href="tel:+250734710044">0734 710 044</a></div>
-            </div>
-          </div>
-          <div class="contact-item reveal reveal-delay-2">
-            <div class="contact-item-icon">📍</div>
-            <div>
-              <div class="contact-item-label">Location</div>
-              <div class="contact-item-value">Kinyinya, Gasabo, Kigali, Rwanda</div>
-            </div>
-          </div>
-          <div class="contact-item reveal reveal-delay-3">
-            <div class="contact-item-icon">🐙</div>
-            <div>
-              <div class="contact-item-label">GitHub</div>
-              <div class="contact-item-value"><a href="https://github.com/cyubahirobilly-lab" target="_blank" rel="noopener">github.com/cyubahirobilly-lab</a></div>
-            </div>
-          </div>
-          <div class="contact-item reveal reveal-delay-4">
-            <div class="contact-item-icon">💼</div>
-            <div>
-              <div class="contact-item-label">LinkedIn</div>
-              <div class="contact-item-value"><a href="https://linkedin.com/in/cyubahiro-billy" target="_blank" rel="noopener">Cyubahiro Billy</a></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- Form -->
-      <div class="contact-form-card reveal reveal-delay-2">
-        <div class="form-title">Send a Message</div>
-        <div class="form-sub">I'll get back to you within 24 hours.</div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="fname">First Name</label>
-            <input type="text" id="fname" placeholder="John" />
-          </div>
-          <div class="form-group">
-            <label for="lname">Last Name</label>
-            <input type="text" id="lname" placeholder="Doe" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="email">Email Address</label>
-          <input type="email" id="email" placeholder="john@example.com" />
-        </div>
-        <div class="form-group">
-          <label for="subject">Subject</label>
-          <input type="text" id="subject" placeholder="Project Inquiry" />
-        </div>
-        <div class="form-group">
-          <label for="message">Message</label>
-          <textarea id="message" placeholder="Tell me about your project..."></textarea>
-        </div>
-        <button class="btn btn-primary form-submit" onclick="handleFormSubmit(event)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          Send Message
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- Contact -->
+<section id="contact"><div class="container"><p class="section-label reveal" data-key="contactLabel">Get In Touch</p><h2 class="section-title reveal reveal-delay-1">Let's <span data-key="contactSpan">Work Together</span></h2><div class="contact-wrap"><div><p class="section-desc reveal" style="margin-bottom:28px;" data-key="contactDesc">Open for collaborations & projects — let's build something great.</p><div class="contact-info"><div class="contact-item reveal"><div class="contact-item-icon">📧</div><div><div class="contact-item-label" data-key="emailLabel">Email</div><div class="contact-item-value"><a href="mailto:cyubahirobilly@gmail.com">cyubahirobilly@gmail.com</a></div></div></div><div class="contact-item reveal reveal-delay-1"><div class="contact-item-icon">📱</div><div><div class="contact-item-label" data-key="phoneLabel">Phone</div><div class="contact-item-value"><a href="tel:+250734710044">0734 710 044</a></div></div></div><div class="contact-item reveal reveal-delay-2"><div class="contact-item-icon">📍</div><div><div class="contact-item-label" data-key="locationLabel">Location</div><div class="contact-item-value" data-key="locationVal">Kinyinya, Gasabo, Kigali</div></div></div><div class="contact-item reveal reveal-delay-3"><div class="contact-item-icon">🐙</div><div><div class="contact-item-label">GitHub</div><div class="contact-item-value"><a href="https://github.com/cyubahirobilly-lab" target="_blank">github.com/cyubahirobilly-lab</a></div></div></div><div class="contact-item reveal reveal-delay-4"><div class="contact-item-icon">💼</div><div><div class="contact-item-label">LinkedIn</div><div class="contact-item-value"><a href="https://linkedin.com/in/cyubahiro-billy" target="_blank">linkedin.com/in/cyubahiro-billy</a></div></div></div><div class="contact-item reveal"><div class="contact-item-icon">📷</div><div><div class="contact-item-label">Instagram</div><div class="contact-item-value"><a href="https://instagram.com/_notti___" target="_blank">@_notti___</a></div></div></div><div class="contact-item reveal reveal-delay-1"><div class="contact-item-icon">👻</div><div><div class="contact-item-label">Snapchat</div><div class="contact-item-value"><a href="https://www.snapchat.com/add/notti_64" target="_blank">@notti_64</a></div></div></div></div></div><div class="contact-form-card" style="background:var(--card); border-radius:20px; padding:32px;"><div class="form-title" data-key="formTitle">Send a Message</div><div class="form-sub" data-key="formSub">I'll reply within 24h.</div><div class="form-row" style="display:flex; gap:16px; margin-bottom:16px;"><div class="form-group" style="flex:1"><label data-key="firstName">First Name</label><input type="text" id="fname" style="width:100%; background:var(--bg3); border:1px solid var(--border); padding:10px; border-radius:8px;" /></div><div class="form-group" style="flex:1"><label data-key="lastName">Last Name</label><input type="text" id="lname" style="width:100%; background:var(--bg3); border:1px solid var(--border); padding:10px; border-radius:8px;" /></div></div><div class="form-group"><label data-key="emailForm">Email</label><input type="email" id="email" style="width:100%; background:var(--bg3); border:1px solid var(--border); padding:10px; border-radius:8px;" /></div><div class="form-group"><label data-key="messageLabel">Message</label><textarea id="message" rows="3" style="width:100%; background:var(--bg3); border:1px solid var(--border); padding:10px; border-radius:8px;"></textarea></div><button class="btn btn-primary form-submit" onclick="handleFormSubmit(event)" style="width:100%;" data-key="sendBtn">✉️ Send Message</button></div></div></div></section>
 
-<!-- ══════════════════════════════════
-     FOOTER
-══════════════════════════════════ -->
-<footer>
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <span class="nav-logo">CB<span>.</span></span>
-        <p>Full Stack Developer based in Kigali, Rwanda. Building impactful digital experiences one line of code at a time.</p>
-      </div>
-      <div class="footer-col">
-        <h4>Navigation</h4>
-        <ul>
-          <li><a href="#about">About</a></li>
-          <li><a href="#skills">Skills</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#education">Education</a></li>
-          <li><a href="#services">Services</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Contact</h4>
-        <ul>
-          <li><a href="mailto:cyubahirobilly@gmail.com">Email Me</a></li>
-          <li><a href="tel:+250734710044">Call Me</a></li>
-          <li><a href="https://github.com/cyubahirobilly-lab" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://linkedin.com/in/cyubahiro-billy" target="_blank" rel="noopener">LinkedIn</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>© 2025 Cyubahiro Billy. Built with <span class="footer-heart">♥</span> in Kigali.</p>
-      <div class="social-links">
-        <a href="https://github.com/cyubahirobilly-lab" target="_blank" rel="noopener" class="social-link" title="GitHub">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.03c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 013-.4c1.02 0 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
-        </a>
-        <a href="https://linkedin.com/in/cyubahiro-billy" target="_blank" rel="noopener" class="social-link" title="LinkedIn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.43v6.31zM5.34 7.43a2.07 2.07 0 110-4.14 2.07 2.07 0 010 4.14zm1.78 13.02H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.21 0 22.23 0z"/></svg>
-        </a>
-        <a href="mailto:cyubahirobilly@gmail.com" class="social-link" title="Email">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        </a>
-      </div>
-    </div>
-  </div>
-</footer>
+<footer><div class="container"><div style="display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:48px; margin-bottom:32px;"><div class="footer-brand"><span class="nav-logo">CB<span>.</span></span><p data-key="footerText">Full Stack Developer — Kigali, Rwanda. Code that matters.</p></div><div class="footer-col"><h4 data-key="footerExplore">Explore</h4><ul style="list-style:none;"><li><a href="#about" data-key="navAbout">About</a></li><li><a href="#skills" data-key="navSkills">Skills</a></li><li><a href="#projects" data-key="navProjects">Projects</a></li></ul></div><div class="footer-col"><h4 data-key="footerConnect">Connect</h4><ul style="list-style:none;"><li><a href="mailto:cyubahirobilly@gmail.com">Email</a></li><li><a href="tel:+250734710044">Call</a></li></ul></div></div><div class="footer-bottom"><p>© 2025 Cyubahiro Billy — <span data-key="footerHeart">Built with ❤️ in Kigali</span></p><div class="social-links"><a href="https://github.com/cyubahirobilly-lab" target="_blank" class="social-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.03c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 013-.4c1.02 0 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg></a><a href="https://linkedin.com/in/cyubahiro-billy" target="_blank" class="social-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.43v6.31zM5.34 7.43a2.07 2.07 0 110-4.14 2.07 2.07 0 010 4.14zm1.78 13.02H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.21 0 22.23 0z"/></svg></a><a href="https://instagram.com/_notti___" target="_blank" class="social-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.336 3.608 1.311.975.975 1.249 2.242 1.311 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.336 2.633-1.311 3.608-.975.975-2.242 1.249-3.608 1.311-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.336-3.608-1.311-.975-.975-1.249-2.242-1.311-3.608-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.062-1.366.336-2.633 1.311-3.608.975-.975 2.242-1.249 3.608-1.311 1.266-.058 1.646-.07 4.85-.07zM12 0C8.741 0 8.332.014 7.052.072 4.026.211 2.211 2.026 2.072 5.052.014 6.332 0 6.741 0 10s.014 3.668.072 4.948c.139 3.026 1.954 4.841 4.98 4.98 1.28.058 1.689.072 4.948.072s3.668-.014 4.948-.072c3.026-.139 4.841-1.954 4.98-4.98.058-1.28.072-1.689.072-4.948s-.014-3.668-.072-4.948c-.139-3.026-1.954-4.841-4.98-4.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 110 2.881 1.44 1.44 0 010-2.881z"/></svg></a><a href="https://www.snapchat.com/add/notti_64" target="_blank" class="social-link"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12c0 6.627 5.373 12 12 12s12-5.373 12-12c0-6.627-5.373-12-12-12zm0 19.5c-1.86 0-3.5-1.42-4.6-3.2.6-.2 1.3-.3 2-.2.7.1 1.4.5 2.6.5 1.2 0 1.9-.4 2.6-.5.7-.1 1.4.1 2 .2-.9 1.78-2.5 3.2-4.6 3.2zm4.9-4.2c-1 .2-2.3-.1-3.3-.5-.6.4-1.3.7-1.6.7-.3 0-1-.3-1.6-.7-1 .4-2.3.7-3.3.5-1.2-.2-1.9-1-2-1.8 0-.1 0-.2.1-.3.2-.3.7-.6 1.1-.7.3-.1.6-.2.7-.4.2-.2.2-.5 0-.8-.3-.4-.8-.7-1.1-1-.7-.6-.9-1.2-.6-1.7.3-.5 1-.7 1.7-.5.3.1.6.3.8.5.2.1.3.1.4 0 0 0 .1-.1.1-.2.1-.8.4-1.5.9-2-.5-.2-1.1-.3-1.7-.3-2 0-3.6 1.3-3.6 2.9 0 1 .6 1.9 1.6 2.6.3.2.7.4.9.6.1.1.1.2.1.3 0 .1 0 .2-.1.3-.3.6-1.1.9-1.7 1-.3 0-.6.1-.9.2-.5.1-1.1.4-1.1.9 0 .7 1.1 1.7 2.8 1.9z"/></svg></a></div></div></div></footer>
 
 <script>
-  /* ── Theme Toggle ── */
-  const html = document.documentElement;
-  const themeToggle = document.getElementById('themeToggle');
-
-  // Load saved preference
-  const savedTheme = localStorage.getItem('theme');
-  if (savedTheme === 'light') html.classList.add('light');
-
-  themeToggle.addEventListener('click', () => {
-    html.classList.toggle('light');
-    localStorage.setItem('theme', html.classList.contains('light') ? 'light' : 'dark');
-  });
-
-  /* ── Navbar scroll ── */
-  const navbar = document.getElementById('navbar');
-  window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 40);
-  });
-
-  /* ── Mobile menu ── */
-  const burger = document.getElementById('burger');
-  const mobileMenu = document.getElementById('mobileMenu');
-  burger.addEventListener('click', () => {
-    mobileMenu.classList.toggle('open');
-    const spans = burger.querySelectorAll('span');
-    const open = mobileMenu.classList.contains('open');
-    spans[0].style.transform = open ? 'rotate(45deg) translate(5px,5px)' : '';
-    spans[1].style.opacity = open ? '0' : '1';
-    spans[2].style.transform = open ? 'rotate(-45deg) translate(5px,-5px)' : '';
-  });
-  document.querySelectorAll('.mobile-link').forEach(link => {
-    link.addEventListener('click', () => {
-      mobileMenu.classList.remove('open');
-      burger.querySelectorAll('span').forEach(s => { s.style.transform = ''; s.style.opacity = '1'; });
-    });
-  });
-
-  /* ── Reveal on scroll ── */
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
-  /* ── Skill bar animation ── */
-  const skillObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.querySelectorAll('.skill-fill').forEach(fill => {
-          const w = fill.getAttribute('data-width');
-          setTimeout(() => { fill.style.width = w + '%'; }, 300);
-        });
-      }
-    });
-  }, { threshold: 0.3 });
-  document.querySelectorAll('.skill-category').forEach(el => skillObserver.observe(el));
-
-  /* ── Contact form ── */
-  function handleFormSubmit(e) {
-    e.preventDefault();
-    const btn = e.currentTarget;
-    btn.textContent = '✓ Message Sent!';
-    btn.style.background = 'var(--green2)';
-    setTimeout(() => {
-      btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send Message';
-      btn.style.background = '';
-    }, 3000);
-  }
+  // Multi-language dictionary (full)
+  const translations = {
+    en: { navAbout: "About", navSkills: "Skills", navProjects: "Projects", navEducation: "Education", navServices: "Services", navContact: "Contact", heroBadge: "📍 Kinyinya, Gasabo, Kigali, Rwanda", heroTitle: "Full Stack Developer", heroDesc: "Passionate about modern web apps that solve real problems — clean code, creative vision, and seamless UX.", heroBtnProjects: "✨ View Projects", heroBtnContact: "📬 Get in Touch", statProjects: "Projects Built", statTech: "Technologies", statCert: "Certification", availableTag: "Available for work", aboutLabel: "About Me", aboutSpan: "digital reality", aboutDesc1: "I'm a full-stack developer focused on building impactful, responsive web experiences. I turn concepts into functional solutions that drive real value.", mottoText: "Work Done Well", mottoAttr: "— Personal Motto", goalTitle: "Goal-Oriented", goalDesc: "Solving real-world problems with technology.", learnTitle: "Continuous Learner", learnDesc: "Always exploring modern frameworks & tools.", collabTitle: "Collaborative", collabDesc: "Turning client visions into polished products.", skillsLabel: "Technical Arsenal", skillsSpan: "Expertise", projectsLabel: "Portfolio", projectsSpan: "Projects", projectsDesc: "Each project includes a live demo and full source code — dive into the repository.", proj1Desc: "Tourism discovery platform showcasing Rwanda's attractions, culture, and travel opportunities.", proj1Role: "👤 Role: Sole Designer & Developer (Full Stack)", proj2Desc: "Platform linking young Rwandans with employment opportunities, career resources, and professional growth.", proj2Role: "👤 Role: Full Stack Independent Developer", liveDemo: "🔗 Live Demo", viewRepo: "📂 View Repository & Code", eduLabel: "Background", eduSpan: "Certification", eduTechType: "Technical Education", eduTechTitle: "SOS Technical High School", eduSecType: "Secondary", eduSecTitle: "Kigali Christian School", certType: "Certification", certTitle: "SanTech Certification", certDesc: "Professional web development skills (Full Stack)", servicesLabel: "What I Offer", servicesSpan: "Services", serv1Title: "Full Stack Development", serv1Desc: "End-to-end web apps, from DB to UI.", serv2Title: "Frontend Dev", serv2Desc: "Modern, reactive interfaces with Vue.js.", serv3Title: "Backend APIs", serv3Desc: "Scalable Node.js + MongoDB solutions.", contactLabel: "Get In Touch", contactSpan: "Work Together", contactDesc: "Open for collaborations & projects — let's build something great.", emailLabel: "Email", phoneLabel: "Phone", locationLabel: "Location", locationVal: "Kinyinya, Gasabo, Kigali", formTitle: "Send a Message", formSub: "I'll reply within 24h.", firstName: "First Name", lastName: "Last Name", emailForm: "Email", messageLabel: "Message", sendBtn: "✉️ Send Message", footerText: "Full Stack Developer — Kigali, Rwanda. Code that matters.", footerExplore: "Explore", footerConnect: "Connect", footerHeart: "Built with ❤️ in Kigali" },
+    fr: { navAbout: "À propos", navSkills: "Compétences", navProjects: "Projets", navEducation: "Formation", navServices: "Services", navContact: "Contact", heroBadge: "📍 Kinyinya, Gasabo, Kigali, Rwanda", heroTitle: "Développeur Full Stack", heroDesc: "Passionné par les applications web modernes qui résolvent des problèmes concrets — code propre, vision créative et UX fluide.", heroBtnProjects: "✨ Voir les projets", heroBtnContact: "📬 Me contacter", statProjects: "Projets réalisés", statTech: "Technologies", statCert: "Certification", availableTag: "Disponible", aboutLabel: "À propos", aboutSpan: "réalité numérique", aboutDesc1: "Je suis un développeur full stack dédié à créer des expériences web impactantes et responsives. Je transforme les idées en solutions fonctionnelles.", mottoText: "Le travail bien fait", mottoAttr: "— Devise personnelle", goalTitle: "Orienté objectifs", goalDesc: "Résoudre des problèmes concrets avec la technologie.", learnTitle: "Apprentissage continu", learnDesc: "Exploration constante des frameworks modernes.", collabTitle: "Collaboratif", collabDesc: "Transformer les visions clients en produits soignés.", skillsLabel: "Arsenal technique", skillsSpan: "Expertise", projectsLabel: "Portfolio", projectsSpan: "Projets", projectsDesc: "Chaque projet inclut une démo et le code source complet — explorez le dépôt.", proj1Desc: "Plateforme touristique présentant les attractions, la culture et les opportunités de voyage au Rwanda.", proj1Role: "👤 Rôle : Designer & développeur unique (Full Stack)", proj2Desc: "Plateforme connectant les jeunes rwandais aux opportunités d'emploi et de développement professionnel.", proj2Role: "👤 Rôle : Développeur Full Stack indépendant", liveDemo: "🔗 Démo en ligne", viewRepo: "📂 Voir le dépôt & code", eduLabel: "Parcours", eduSpan: "Certification", eduTechType: "Formation technique", eduTechTitle: "Lycée Technique SOS", eduSecType: "Secondaire", eduSecTitle: "Kigali Christian School", certType: "Certification", certTitle: "Certification SanTech", certDesc: "Compétences professionnelles en développement web (Full Stack)", servicesLabel: "Ce que j'offre", servicesSpan: "Services", serv1Title: "Développement Full Stack", serv1Desc: "Applications web complètes, de la base de données à l'interface.", serv2Title: "Développement Frontend", serv2Desc: "Interfaces modernes et réactives avec Vue.js.", serv3Title: "APIs Backend", serv3Desc: "Solutions scalables Node.js + MongoDB.", contactLabel: "Contactez-moi", contactSpan: "Travaillons ensemble", contactDesc: "Ouvert aux collaborations & projets — construisons quelque chose de grand.", emailLabel: "Email", phoneLabel: "Téléphone", locationLabel: "Localisation", locationVal: "Kinyinya, Gasabo, Kigali", formTitle: "Envoyer un message", formSub: "Je réponds sous 24h.", firstName: "Prénom", lastName: "Nom", emailForm: "Email", messageLabel: "Message", sendBtn: "✉️ Envoyer", footerText: "Développeur Full Stack — Kigali, Rwanda. Un code qui compte.", footerExplore: "Explorer", footerConnect: "Connecter", footerHeart: "Construit avec ❤️ à Kigali" },
+    rw: { navAbout: "Ibyanjye", navSkills: "Ubumenyi", navProjects: "Imishinga", navEducation: "Amashuri", navServices: "Serivisi", navContact: "Twandikire", heroBadge: "📍 Kinyinya, Gasabo, Kigali, Rwanda", heroTitle: "Full Stack Developer", heroDesc: "Nkunda gukora porogaramu zigezweho zikemura ibibazo nyabyo — code isukuye, icyifuzo gikomeye, UX yoroshye.", heroBtnProjects: "✨ Reba imishinga", heroBtnContact: "📬 Twandikire", statProjects: "Imishinga yubatswe", statTech: "Ikoranabuhanga", statCert: "Icyemezo", availableTag: "Nkorana n'abakiriya", aboutLabel: "Ibyanjye", aboutSpan: "ikinyabupfura", aboutDesc1: "Ndi developer wa full-stack wibanda kubaka porogaramu zigezweho. Mhindura ibitekerezo mo ibisubizo bifatika.", mottoText: "Akazi gakozwe neza", mottoAttr: "— Inyigisho yanjye", goalTitle: "Utsinda intego", goalDesc: "Gukemura ibibazo nyabyo hakoreshejwe ikoranabuhanga.", learnTitle: "Ubiga buri gihe", learnDesc: "Nkora ubushakashatsi kuri frameworks n'ibikoresho bishya.", collabTitle: "Umufatanyabikorwa", collabDesc: "Guhindura ibyifuzo by'abakiriya mo ibicuruzwa byiza.", skillsLabel: "Ubumenyi bw'ikoranabuhanga", skillsSpan: "Ubuhamya", projectsLabel: "Imishinga", projectsSpan: "Yanjye", projectsDesc: "Burushinga iragira demo n'inkomoko — reba kode yayo.", proj1Desc: "Urubuga rw'ubukerarugendo rwerekana ibirori n'umuco w'u Rwanda.", proj1Role: "👤 Nashizeho gusa (Full Stack)", proj2Desc: "Urubuga guhuza urubyiruko n'amahirwe y'akazi n'iterambere.", proj2Role: "👤 Nashizeho wenyine (Full Stack)", liveDemo: "🔗 Reba demo", viewRepo: "📂 Reba kode n'inkomoko", eduLabel: "Amashuri", eduSpan: "Ibyemezo", eduTechType: "Amashuri y'ubuhinga", eduTechTitle: "SOS Technical High School", eduSecType: "Amashuri yisumbuye", eduSecTitle: "Kigali Christian School", certType: "Icyemezo", certTitle: "SanTech Certification", certDesc: "Ubumenyi bwa professional development (Full Stack)", servicesLabel: "Serivisi mtanga", servicesSpan: "Zanjye", serv1Title: "Full Stack Development", serv1Desc: "Porogaramu zuzuye kuva database kugeza interafase.", serv2Title: "Frontend Development", serv2Desc: "Interafase zigezweho na Vue.js.", serv3Title: "Backend APIs", serv3Desc: "Node.js + MongoDB zikora neza.", contactLabel: "Twandikire", contactSpan: "Dukorere hamwe", contactDesc: "Niteguye gukorana nawe — reka tubake ikintu gikomeye.", emailLabel: "Imeri", phoneLabel: "Telefone", locationLabel: "Aho duturanye", locationVal: "Kinyinya, Gasabo, Kigali", formTitle: "Ohereza ubutumwa", formSub: "Nzagusubiza mu masaha 24.", firstName: "Izina", lastName: "Amazina", emailForm: "Imeri", messageLabel: "Ubutumwa", sendBtn: "✉️ Ohereza", footerText: "Full Stack Developer — Kigali, Rwanda. Kode ikomeye.", footerExplore: "Shakisha", footerConnect: "Twandikire", footerHeart: "Yubatswe n'urukundo ❤️ i Kigali" }
+  };
+  let currentLang = localStorage.getItem('preferredLang') || 'en';
+  function applyLanguage(lang) { currentLang = lang; localStorage.setItem('preferredLang', lang); document.querySelectorAll('[data-key]').forEach(el => { const key = el.getAttribute('data-key'); if(translations[lang][key]) { if(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.placeholder = translations[lang][key]; else el.innerText = translations[lang][key]; } }); document.querySelectorAll('.lang-btn').forEach(btn => { if(btn.getAttribute('data-lang') === lang) btn.classList.add('active'); else btn.classList.remove('active'); }); }
+  document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-lang'))));
+  applyLanguage(currentLang);
+  // Theme, scroll, reveal, skills, form
+  const htmlEl = document.documentElement, themeToggleBtn = document.getElementById('themeToggle'), savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'light') htmlEl.classList.add('light');
+  themeToggleBtn.addEventListener('click', () => { htmlEl.classList.toggle('light'); localStorage.setItem('theme', htmlEl.classList.contains('light') ? 'light' : 'dark'); });
+  const navbarEl = document.getElementById('navbar');
+  window.addEventListener('scroll', () => navbarEl.classList.toggle('scrolled', window.scrollY > 40));
+  const burgerBtn = document.getElementById('burger'), mobileMenuDiv = document.getElementById('mobileMenu');
+  burgerBtn.addEventListener('click', () => { mobileMenuDiv.classList.toggle('open'); const spans = burgerBtn.querySelectorAll('span'); const open = mobileMenuDiv.classList.contains('open'); spans[0].style.transform = open ? 'rotate(45deg) translate(5px,5px)' : ''; spans[1].style.opacity = open ? '0' : '1'; spans[2].style.transform = open ? 'rotate(-45deg) translate(5px,-5px)' : ''; });
+  document.querySelectorAll('.mobile-link')?.forEach(link => link.addEventListener('click', () => mobileMenuDiv.classList.remove('open')));
+  const revealObs = new IntersectionObserver((entries) => { entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+  const skillObs = new IntersectionObserver((entries) => { entries.forEach(entry => { if(entry.isIntersecting) { entry.target.querySelectorAll('.skill-fill').forEach(fill => { const w = fill.getAttribute('data-width'); setTimeout(() => fill.style.width = w + '%', 200); }); } }); }, { threshold: 0.3 });
+  document.querySelectorAll('.skill-category').forEach(el => skillObs.observe(el));
+  window.handleFormSubmit = function(e) { e.preventDefault(); const btn = e.currentTarget; btn.textContent = '✓ ' + (currentLang === 'fr' ? 'Message envoyé !' : currentLang === 'rw' ? 'Ubutumwa bwoherejwe !' : 'Message Sent!'); btn.style.background = 'var(--green2)'; setTimeout(() => { btn.innerHTML = (currentLang === 'fr' ? '✉️ Envoyer' : currentLang === 'rw' ? '✉️ Ohereza' : '✉️ Send Message'); btn.style.background = ''; }, 2500); };
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => { anchor.addEventListener('click', function(e) { const targetId = this.getAttribute('href'); if(targetId === '#') return; const target = document.querySelector(targetId); if(target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }); });
 </script>
 </body>
 </html>
